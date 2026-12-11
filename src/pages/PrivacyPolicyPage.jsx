@@ -89,7 +89,7 @@ export default function PrivacyPolicyPage() {
               <Title order={3} mb="sm">5. Your Rights & Choices</Title>
               <Text>Depending on your location, you have the following rights:</Text>
               <List withPadding spacing="xs">
-                <List.Item><b>Access & Portability:</b> Request a copy of your personal data.</List.Item>
+                <List.Item><b>Access & Portability:</b> Download a copy of your data at any time as a ZIP file from <b>Export My Data</b> in the account menu, or request one from us.</List.Item>
                 <List.Item><b>Rectification:</b> Correct inaccurate or incomplete data.</List.Item>
                 <List.Item><b>Erasure ("Right to be Forgotten"):</b> Request deletion of your account and data.</List.Item>
                 <List.Item><b>Withdraw Consent:</b> Opt-out of analytics via the App settings or consent banner.</List.Item>

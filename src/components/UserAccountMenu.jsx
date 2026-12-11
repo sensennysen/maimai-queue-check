@@ -13,12 +13,14 @@ import IconShieldLock from '@tabler/icons-react/dist/esm/icons/IconShieldLock.mj
 import IconFileText from '@tabler/icons-react/dist/esm/icons/IconFileText.mjs';
 import IconLayoutDashboard from '@tabler/icons-react/dist/esm/icons/IconLayoutDashboard.mjs';
 import IconPalette from '@tabler/icons-react/dist/esm/icons/IconPalette.mjs';
+import IconDownload from '@tabler/icons-react/dist/esm/icons/IconDownload.mjs';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useBranch } from '../hooks/useBranch';
 import { useTheme } from '../contexts/ThemeContext';
 import { notifications } from '@mantine/notifications';
 import { userService } from '../services/supabase';
+import { createUserDataExport } from '../services/supabase/export';
 import ProfileSettingsModal from './profile/ProfileSettingsModal';
 import PrivacySettingsModal from './profile/PrivacySettingsModal';
 import ChangelogModal from './modals/ChangelogModal';
@@ -45,6 +47,56 @@ const UserAccountMenu = ({ onOpenPreferences, showThemeToggleInMenu = false }) =
   const [profileSettingsOpen, setProfileSettingsOpen] = useState(false);
   const [privacySettingsOpen, setPrivacySettingsOpen] = useState(false);
   const [changelogOpened, setChangelogOpened] = useState(false);
+  const [exporting, setExporting] = useState(false);
+
+  const handleExportData = useCallback(async () => {
+    if (!user?.id || exporting) return;
+    setExporting(true);
+    const id = notifications.show({
+      loading: true,
+      title: 'Preparing your data export',
+      message: 'Collecting everything you have added. This can take a moment.',
+      autoClose: false,
+      withCloseButton: false,
+    });
+    try {
+      const { zip, filename, manifest } = await createUserDataExport({ userId: user.id });
+      const url = URL.createObjectURL(new Blob([zip], { type: 'application/zip' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+
+      const skipped = manifest.sections.filter((s) => s.error).length
+        + manifest.media.filter((m) => m.error).length;
+      notifications.update({
+        id,
+        loading: false,
+        color: skipped ? 'yellow' : 'green',
+        title: 'Your data export is ready',
+        message: skipped
+          ? `Downloaded ${filename}. ${skipped} part(s) could not be included; see manifest.json in the ZIP.`
+          : `Downloaded ${filename}.`,
+        autoClose: 6000,
+        withCloseButton: true,
+      });
+    } catch (e) {
+      notifications.update({
+        id,
+        loading: false,
+        color: 'red',
+        title: 'Export failed',
+        message: e.message || 'Could not export your data. Please try again.',
+        autoClose: 6000,
+        withCloseButton: true,
+      });
+    } finally {
+      setExporting(false);
+    }
+  }, [user?.id, exporting]);
 
   const handleSocialLogin = async (provider) => {
     try {
@@ -179,6 +231,13 @@ const UserAccountMenu = ({ onOpenPreferences, showThemeToggleInMenu = false }) =
               disabled={profileLoading}
             >
               Privacy Settings
+            </Menu.Item>
+            <Menu.Item
+              leftSection={exporting ? <Loader size={16} /> : <IconDownload size={16} />}
+              onClick={handleExportData}
+              disabled={exporting}
+            >
+              {exporting ? 'Exporting Data…' : 'Export My Data'}
             </Menu.Item>
             <Menu.Item
               leftSection={<IconPalette size={16} />}

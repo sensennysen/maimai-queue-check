@@ -24,6 +24,11 @@ export const changelogData = [
         title: 'Pull-to-Refresh & Mobile Polish',
         description: 'Added intuitive pull-to-refresh gestures across the Feed, Shared Playlists, and Profiles. Also revamped the mobile search bar layout to appear seamlessly as a top pop-up.',
       },
+      {
+        type: 'feature',
+        title: 'Export Your Data',
+        description: 'Download everything you have added to the app as a ZIP file: profile, scores, favorites, playlists, posts, comments, votes, follows, queue entries, and uploaded images. Find it under Export My Data in the account menu.',
+      },
     ]
   },
   {
